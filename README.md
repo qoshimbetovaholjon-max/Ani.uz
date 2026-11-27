@@ -6,7 +6,7 @@ npm install
 cp .env.example .env     # JWT_SECRET, OWNER_PASS, ANTHROPIC_API_KEY ni toʻldiring
 npm start                # http://localhost:3000
 ```
-Talab: Node.js 18+. Birinchi ishga tushishda `OWNER_USER` / `OWNER_PASS` bilan **ega** hisobi yaratiladi.
+Talab: Node.js 22.13+ (SQLite Node ichiga oʻrnatilgan `node:sqlite` orqali ishlaydi, kompilyatsiya kerak emas). Birinchi ishga tushishda `OWNER_USER` / `OWNER_PASS` bilan **ega** hisobi yaratiladi.
 Admin panel: saytda **Admin** tugmasi → kirish.
 
 ## Tuzilma
@@ -37,7 +37,7 @@ data/uploads/    — video va muqova fayllari
 Server `.srt`/`.vtt` faylni oʻqiydi va Claude API orqali oʻzbekchaga tarjima qiladi (40 qatordan boʻlib). `ANTHROPIC_API_KEY` kerak. Natija bazaga saqlashdan oldin admin panelda tahrirlanadi.
 
 ## Haqiqiy serverga (production) joylash
-1. VPS (Ubuntu) ga Node 18+ oʻrnating, loyihani yuklang, `.env` ni toʻldiring.
+1. VPS (Ubuntu) ga Node 22.13+ oʻrnating, loyihani yuklang, `.env` ni toʻldiring.
 2. `pm2 start server.js --name aniuz` (yoki systemd) bilan doimiy ishlating.
 3. **HTTPS shart** (parollar ochiq ketmasligi uchun): Caddy yoki nginx + Let’s Encrypt, `reverse_proxy localhost:3000`. nginx’da `client_max_body_size 2g;` qoʻying.
 4. `data/` papkasini muntazam zaxiralang (baza + videolar).

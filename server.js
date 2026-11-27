@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express'), path = require('path'), fs = require('fs'), crypto = require('crypto');
-const Database = require('better-sqlite3'), multer = require('multer'), bcrypt = require('bcryptjs');
+const { DatabaseSync } = require('node:sqlite'), multer = require('multer'), bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken'), rateLimit = require('express-rate-limit');
 
 const PORT = process.env.PORT || 3000, SECRET = process.env.JWT_SECRET || '';
@@ -10,8 +10,8 @@ if (SECRET.length < 16) { console.error('.env faylida JWT_SECRET (kamida 16 belg
 
 const DATA = path.join(__dirname, 'data'), UP = path.join(DATA, 'uploads');
 fs.mkdirSync(UP, { recursive: true });
-const db = new Database(path.join(DATA, 'aniuz.db'));
-db.pragma('journal_mode = WAL'); db.pragma('foreign_keys = ON');
+const db = new DatabaseSync(path.join(DATA, 'aniuz.db'));
+db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
