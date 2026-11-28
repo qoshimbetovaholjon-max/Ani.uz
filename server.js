@@ -25,6 +25,19 @@ CREATE TABLE IF NOT EXISTS subtitles(
   lang TEXT NOT NULL DEFAULT 'uz', vtt TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(anime_id, lang));
 CREATE INDEX IF NOT EXISTS idx_anime_title ON animes(title);
+CREATE TABLE IF NOT EXISTS episodes(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+  number INTEGER NOT NULL, title TEXT DEFAULT '', video TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(anime_id, number));
+CREATE TABLE IF NOT EXISTS episode_subs(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, episode_id INTEGER NOT NULL REFERENCES episodes(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL DEFAULT 'uz', vtt TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(episode_id, lang));
+-- eski bazadan koʻchirish (bir marta)
+INSERT INTO episodes(anime_id,number,title,video) SELECT id,1,'1-qism',video FROM animes
+  WHERE video IS NOT NULL AND video<>'' AND id NOT IN (SELECT anime_id FROM episodes);
+INSERT OR IGNORE INTO episode_subs(episode_id,lang,vtt) SELECT e.id,'uz',s.vtt FROM subtitles s JOIN episodes e ON e.anime_id=s.anime_id AND e.number=1;
+UPDATE animes SET video=NULL WHERE video IS NOT NULL;
 `);
 if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
   if (!process.env.OWNER_PASS || process.env.OWNER_PASS.length < 8) { console.error('.env: OWNER_PASS (kamida 8 belgi) kerak'); process.exit(1); }
@@ -49,7 +62,7 @@ const up = multer({
   }
 });
 const memUp = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
-const rmFile = u => { if (u) fs.unlink(path.join(UP, path.basename(u)), () => {}); };
+const rmFile = u => { if (u && String(u).startsWith('/uploads/')) fs.unlink(path.join(UP, path.basename(u)), () => {}); };
 
 // ---------- Autentifikatsiya ----------
 const auth = (...roles) => (req, res, next) => {
@@ -113,7 +126,31 @@ app.post('/api/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: {
   });
 app.get('/api/me', auth(), (req, res) => res.json(req.user));
 
-const SEL = 'SELECT a.*, EXISTS(SELECT 1 FROM subtitles s WHERE s.anime_id=a.id) AS has_sub FROM animes a';
+// ---------- Havola yordamchilari ----------
+function cleanUrl(u, kind) {
+  u = String(u || '').trim();
+  if (!u) return null;
+  if (u.length > 2000 || !/^https?:\/\/[^\s"'<>]+$/i.test(u)) return false;
+  let m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
+  if (m) return kind === 'cover' ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800' : 'https://drive.google.com/file/d/' + m[1] + '/preview';
+  m = kind === 'video' && (u.match(/youtu\.be\/([\w-]{6,})/) || u.match(/youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{6,})/));
+  return m ? 'https://www.youtube.com/embed/' + m[1] : u;
+}
+const httpErr = (msg, status) => Object.assign(new Error(msg), { status });
+function addEpisode(animeId, body, file) {
+  const video = file ? '/uploads/' + file.filename : cleanUrl(body.video_url, 'video');
+  if (video === false) throw httpErr('Video havolasi notoʻgʻri (http:// yoki https:// bilan boshlansin)', 400);
+  if (!video) throw httpErr('Video havolasi yoki fayl kerak', 400);
+  const n = parseInt(body.number) || db.prepare('SELECT COALESCE(MAX(number),0)+1 AS n FROM episodes WHERE anime_id=?').get(animeId).n;
+  try {
+    return db.prepare('INSERT INTO episodes(anime_id,number,title,video) VALUES(?,?,?,?)')
+      .run(animeId, n, String(body.ep_title || '').trim().slice(0, 120), video).lastInsertRowid;
+  } catch { throw httpErr(n + '-qism allaqachon bor', 409); }
+}
+
+const SEL = `SELECT a.id,a.title,a.genre,a.year,a.description,a.cover,a.created_at,
+  (SELECT COUNT(*) FROM episodes e WHERE e.anime_id=a.id) AS ep_count,
+  EXISTS(SELECT 1 FROM episodes e JOIN episode_subs s ON s.episode_id=e.id WHERE e.anime_id=a.id) AS has_sub FROM animes a`;
 app.get('/api/animes', (req, res) => {
   const q = '%' + String(req.query.q || '').replace(/[%_]/g, '') + '%', g = String(req.query.genre || '');
   res.json(db.prepare(`${SEL} WHERE a.title LIKE ? AND (?='' OR a.genre=?) ORDER BY a.id DESC`).all(q, g, g));
@@ -122,24 +159,50 @@ app.get('/api/animes/:id', (req, res) => {
   const a = db.prepare(SEL + ' WHERE a.id=?').get(req.params.id);
   a ? res.json(a) : res.status(404).json({ error: 'Topilmadi' });
 });
-app.get('/api/animes/:id/sub.vtt', (req, res) => {
-  const s = db.prepare('SELECT vtt FROM subtitles WHERE anime_id=? AND lang=?').get(req.params.id, 'uz');
+app.get('/api/animes/:id/episodes', (req, res) => res.json(db.prepare(
+  `SELECT e.id,e.number,e.title,e.video,EXISTS(SELECT 1 FROM episode_subs s WHERE s.episode_id=e.id) AS has_sub
+   FROM episodes e WHERE e.anime_id=? ORDER BY e.number`).all(req.params.id)));
+app.get('/api/episodes/:id/sub.vtt', (req, res) => {
+  const s = db.prepare('SELECT vtt FROM episode_subs WHERE episode_id=? AND lang=?').get(req.params.id, 'uz');
   if (!s) return res.sendStatus(404);
   res.type('text/vtt; charset=utf-8').send(s.vtt);
 });
+
+// Anime qoʻshish: muqova va 1-qism video — havola yoki fayl
 app.post('/api/animes', auth('owner', 'admin'), up.fields([{ name: 'cover', maxCount: 1 }, { name: 'video', maxCount: 1 }]), (req, res) => {
-  const f = req.files || {}, cover = f.cover?.[0]?.filename, video = f.video?.[0]?.filename;
+  const f = req.files || {}, cf = f.cover?.[0], vf = f.video?.[0];
+  const clean = () => { if (cf) rmFile('/uploads/' + cf.filename); if (vf) rmFile('/uploads/' + vf.filename); };
   const title = String(req.body.title || '').trim().slice(0, 120);
-  if (!title) { rmFile(cover); rmFile(video); return res.status(400).json({ error: 'Nomi kerak' }); }
-  const r = db.prepare('INSERT INTO animes(title,genre,year,description,cover,video,created_by) VALUES(?,?,?,?,?,?,?)').run(
+  const cover = cf ? '/uploads/' + cf.filename : cleanUrl(req.body.cover_url, 'cover');
+  const vurl = vf ? null : cleanUrl(req.body.video_url, 'video');
+  if (!title || cover === false || vurl === false) {
+    clean(); return res.status(400).json({ error: !title ? 'Nomi kerak' : 'Havola notoʻgʻri (http:// yoki https:// bilan boshlansin)' });
+  }
+  const id = db.prepare('INSERT INTO animes(title,genre,year,description,cover,created_by) VALUES(?,?,?,?,?,?)').run(
     title, String(req.body.genre || 'Boshqa').slice(0, 40), parseInt(req.body.year) || null,
-    String(req.body.description || '').slice(0, 2000), cover ? '/uploads/' + cover : null, video ? '/uploads/' + video : null, req.user.id);
-  res.status(201).json({ id: r.lastInsertRowid });
+    String(req.body.description || '').slice(0, 2000), cover, req.user.id).lastInsertRowid;
+  const episode = (vf || vurl) ? addEpisode(id, req.body, vf) : null;
+  res.status(201).json({ id, episode });
+});
+// Qolgan qismlarni qoʻshish
+app.post('/api/animes/:id/episodes', auth('owner', 'admin'), up.fields([{ name: 'video', maxCount: 1 }]), (req, res) => {
+  const vf = req.files?.video?.[0];
+  try {
+    if (!db.prepare('SELECT 1 FROM animes WHERE id=?').get(req.params.id)) throw httpErr('Anime topilmadi', 404);
+    res.status(201).json({ id: addEpisode(req.params.id, req.body, vf) });
+  } catch (e) { if (vf) rmFile('/uploads/' + vf.filename); throw e; }
+});
+app.delete('/api/episodes/:id', auth('owner', 'admin'), (req, res) => {
+  const e = db.prepare('SELECT video FROM episodes WHERE id=?').get(req.params.id);
+  if (!e) return res.sendStatus(404);
+  db.prepare('DELETE FROM episodes WHERE id=?').run(req.params.id); rmFile(e.video);
+  res.json({ ok: true });
 });
 app.delete('/api/animes/:id', auth('owner', 'admin'), (req, res) => {
-  const a = db.prepare('SELECT cover,video FROM animes WHERE id=?').get(req.params.id);
+  const a = db.prepare('SELECT cover FROM animes WHERE id=?').get(req.params.id);
   if (!a) return res.sendStatus(404);
-  db.prepare('DELETE FROM animes WHERE id=?').run(req.params.id); rmFile(a.cover); rmFile(a.video);
+  const vids = db.prepare('SELECT video FROM episodes WHERE anime_id=?').all(req.params.id);
+  db.prepare('DELETE FROM animes WHERE id=?').run(req.params.id); rmFile(a.cover); vids.forEach(v => rmFile(v.video));
   res.json({ ok: true });
 });
 
@@ -152,13 +215,13 @@ app.post('/api/subtitles/translate', auth('owner', 'admin'), memUp.single('file'
   const tr = await translate(cues.map(c => c.s));
   res.json({ cues: cues.map((c, i) => ({ t: c.t, s: c.s, u: tr[i] })) });
 }));
-// Tahrirlangan tarjimani animega saqlash
-app.put('/api/animes/:id/subtitle', auth('owner', 'admin'), (req, res) => {
-  if (!db.prepare('SELECT 1 FROM animes WHERE id=?').get(req.params.id)) return res.sendStatus(404);
+// Tahrirlangan tarjimani qismga saqlash
+app.put('/api/episodes/:id/subtitle', auth('owner', 'admin'), (req, res) => {
+  if (!db.prepare('SELECT 1 FROM episodes WHERE id=?').get(req.params.id)) return res.sendStatus(404);
   const cues = req.body.cues;
   if (!Array.isArray(cues) || !cues.length || cues.some(c => typeof c.t !== 'string' || typeof c.u !== 'string' || !c.t.includes('-->')))
     return res.status(400).json({ error: 'Subtitr maʼlumoti notoʻgʻri' });
-  db.prepare(`INSERT INTO subtitles(anime_id,lang,vtt) VALUES(?,?,?) ON CONFLICT(anime_id,lang) DO UPDATE SET vtt=excluded.vtt, updated_at=CURRENT_TIMESTAMP`)
+  db.prepare(`INSERT INTO episode_subs(episode_id,lang,vtt) VALUES(?,?,?) ON CONFLICT(episode_id,lang) DO UPDATE SET vtt=excluded.vtt, updated_at=CURRENT_TIMESTAMP`)
     .run(req.params.id, 'uz', toVtt(cues));
   res.json({ ok: true });
 });

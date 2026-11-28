@@ -29,9 +29,15 @@ data/uploads/    — video va muqova fayllari
 | GET | /api/animes, /api/animes/:id, /api/animes/:id/sub.vtt | hamma |
 | POST | /api/animes (multipart: title, genre, year, description, cover, video) | admin, ega |
 | DELETE | /api/animes/:id | admin, ega |
+| GET | /api/animes/:id/episodes, /api/episodes/:id/sub.vtt | hamma |
+| POST | /api/animes/:id/episodes (video_url yoki video fayl, number, ep_title) | admin, ega |
+| DELETE | /api/episodes/:id | admin, ega |
 | POST | /api/subtitles/translate (multipart: file) | admin, ega |
-| PUT | /api/animes/:id/subtitle ({cues}) | admin, ega |
+| PUT | /api/episodes/:id/subtitle ({cues}) | admin, ega |
 | GET/POST/DELETE | /api/users | faqat ega |
+
+## Video va rasm havolalari
+Admin panelda rasm va video uchun **havola** qoʻyish mumkin, shunda server oʻchsa ham videolar bulutda qoladi. `.mp4/.webm` havolasi toʻgʻridan-toʻgʻri pleyerda oʻynaydi va oʻzbekcha subtitr ham chiqadi. Google Drive (“havolasi bor har kim koʻra oladi”) va YouTube havolalari tashqi pleyerda ochiladi, ularda subtitr chiqmaydi. Subtitrli tomosha uchun videoni toʻgʻridan-toʻgʻri havola beradigan xotiraga (Cloudflare R2, Bunny, oʻz VPS) qoʻying.
 
 ## Avto tarjima
 Server `.srt`/`.vtt` faylni oʻqiydi va Claude API orqali oʻzbekchaga tarjima qiladi (40 qatordan boʻlib). `ANTHROPIC_API_KEY` kerak. Natija bazaga saqlashdan oldin admin panelda tahrirlanadi.
