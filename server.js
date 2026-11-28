@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express'), path = require('path'), fs = require('fs'), crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite'), multer = require('multer'), bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken'), rateLimit = require('express-rate-limit');
+const { Readable } = require('stream');
 
 const PORT = process.env.PORT || 3000, SECRET = process.env.JWT_SECRET || '';
 const KEY = process.env.ANTHROPIC_API_KEY, MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -80,12 +81,12 @@ const wrap = f => (q, s, n) => Promise.resolve(f(q, s, n)).catch(n);
 function parseSub(txt) {
   txt = txt.replace(/^\uFEFF/, '').replace(/\r/g, '').replace(/^WEBVTT[^\n]*\n/, '');
   return txt.split(/\n\n+/).map(b => {
-    const l = b.trim().split('\n'); let k = /^\d+$/.test(l[0]) ? 1 : 0;
+    const l = b.trim().split('\n'); let k = (!l[0].includes('-->') && /^\d/.test(l[0])) ? 1 : 0;
     if (!l[k] || !l[k].includes('-->')) return null;
     return { t: l[k].replace(/,/g, '.').trim(), s: l.slice(k + 1).join('\n') };
   }).filter(Boolean);
 }
-const toVtt = cues => 'WEBVTT\n\n' + cues.map((c, i) => `${i + 1}\n${c.t}\n${c.u}\n`).join('\n');
+const toVtt = cues => 'WEBVTT\n\n' + cues.map((c, i) => (i + 1) + '\n' + c.t + '\n' + c.u + '\n').join('\n');
 async function translate(texts) {
   if (!KEY) { const e = new Error('ANTHROPIC_API_KEY sozlanmagan'); e.status = 503; throw e; }
   const out = [];
@@ -102,7 +103,7 @@ async function translate(texts) {
     });
     if (!r.ok) throw new Error('Tarjima xizmati xatosi: ' + r.status);
     const j = await r.json();
-    const t = (j.content?.[0]?.text || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+    const t = (j.content?.[0]?.text || '').replace(/```(?:json)?/g, '').trim();
     const arr = JSON.parse(t);
     if (!Array.isArray(arr) || arr.length !== chunk.length) throw new Error('Tarjima formati xato, qayta urining');
     out.push(...arr.map(String));
@@ -115,7 +116,7 @@ const app = express();
 app.disable('x-powered-by');
 app.use((q, s, n) => { s.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin' }); n(); });
 app.use(express.json({ limit: '2mb' }));
-app.use('/uploads', express.static(UP, { maxAge: '7d' })); // Range (video oqimi) qoʻllab-quvvatlanadi
+app.use('/uploads', (req, res, n) => IMG.includes(path.extname(req.path).toLowerCase()) ? n() : res.sendStatus(404), express.static(UP, { maxAge: '7d' })); // faqat rasmlar ochiq, videolar yoʻq
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.post('/api/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: { error: 'Juda koʻp urinish, keyinroq qayta urining' } }),
@@ -130,7 +131,7 @@ app.get('/api/me', auth(), (req, res) => res.json(req.user));
 function cleanUrl(u, kind) {
   u = String(u || '').trim();
   if (!u) return null;
-  if (u.length > 2000 || !/^https?:\/\/[^\s"'<>]+$/i.test(u)) return false;
+  if (u.length > 2000 || !/^https?:\/\//i.test(u) || /[\s"'<>]/.test(u)) return false;
   let m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
   if (m) return kind === 'cover' ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800' : 'https://drive.google.com/file/d/' + m[1] + '/preview';
   m = kind === 'video' && (u.match(/youtu\.be\/([\w-]{6,})/) || u.match(/youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{6,})/));
@@ -153,15 +154,33 @@ const SEL = `SELECT a.id,a.title,a.genre,a.year,a.description,a.cover,a.created_
   EXISTS(SELECT 1 FROM episodes e JOIN episode_subs s ON s.episode_id=e.id WHERE e.anime_id=a.id) AS has_sub FROM animes a`;
 app.get('/api/animes', (req, res) => {
   const q = '%' + String(req.query.q || '').replace(/[%_]/g, '') + '%', g = String(req.query.genre || '');
-  res.json(db.prepare(`${SEL} WHERE a.title LIKE ? AND (?='' OR a.genre=?) ORDER BY a.id DESC`).all(q, g, g));
+  res.json(db.prepare(SEL + " WHERE a.title LIKE ? AND (?='' OR a.genre=?) ORDER BY a.id DESC").all(q, g, g));
 });
 app.get('/api/animes/:id', (req, res) => {
   const a = db.prepare(SEL + ' WHERE a.id=?').get(req.params.id);
   a ? res.json(a) : res.status(404).json({ error: 'Topilmadi' });
 });
+const EMBED = /drive\.google\.com|youtube\.com\/embed/;
 app.get('/api/animes/:id/episodes', (req, res) => res.json(db.prepare(
   `SELECT e.id,e.number,e.title,e.video,EXISTS(SELECT 1 FROM episode_subs s WHERE s.episode_id=e.id) AS has_sub
-   FROM episodes e WHERE e.anime_id=? ORDER BY e.number`).all(req.params.id)));
+   FROM episodes e WHERE e.anime_id=? ORDER BY e.number`).all(req.params.id)
+  .map(e => ({ id: e.id, number: e.number, title: e.title, has_sub: e.has_sub, embed: EMBED.test(e.video) ? e.video : null }))));
+// Video manzili yashirin: brauzer faqat shu yoʻlni koʻradi, server videoni oʻzi olib uzatadi (Range qoʻllab-quvvatlanadi)
+const PRIVATE = /^(localhost|127\.|10\.|0\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1|\[?f[cd])/i;
+app.get('/api/episodes/:id/stream', wrap(async (req, res) => {
+  const e = db.prepare('SELECT video FROM episodes WHERE id=?').get(req.params.id);
+  if (!e || EMBED.test(e.video)) return res.sendStatus(404);
+  if (e.video.startsWith('/uploads/')) return res.sendFile(path.join(UP, path.basename(e.video)));
+  if (PRIVATE.test(new URL(e.video).hostname)) return res.sendStatus(403);
+  const ctl = new AbortController(); res.on('close', () => ctl.abort());
+  const h = { 'Accept-Encoding': 'identity' }; if (req.headers.range) h.Range = req.headers.range;
+  const r = await fetch(e.video, { headers: h, signal: ctl.signal });
+  if (!r.ok) return res.sendStatus(502);
+  res.status(r.status);
+  for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers.get(k)) res.set(k, r.headers.get(k));
+  res.set('Cache-Control', 'private, no-store');
+  Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
+}));
 app.get('/api/episodes/:id/sub.vtt', (req, res) => {
   const s = db.prepare('SELECT vtt FROM episode_subs WHERE episode_id=? AND lang=?').get(req.params.id, 'uz');
   if (!s) return res.sendStatus(404);
@@ -230,7 +249,7 @@ app.put('/api/episodes/:id/subtitle', auth('owner', 'admin'), (req, res) => {
 app.get('/api/users', auth('owner'), (q, res) => res.json(db.prepare('SELECT id,username,role,created_at FROM users ORDER BY id').all()));
 app.post('/api/users', auth('owner'), (req, res) => {
   const u = String(req.body.username || '').trim(), p = String(req.body.password || '');
-  if (!/^[a-zA-Z0-9_]{3,30}$/.test(u) || p.length < 8) return res.status(400).json({ error: 'Login 3–30 belgi (harf/raqam), parol kamida 8 belgi' });
+  if (u.length < 3 || u.length > 30 || /[^a-zA-Z0-9_]/.test(u) || p.length < 8) return res.status(400).json({ error: 'Login 3–30 belgi (harf/raqam), parol kamida 8 belgi' });
   try { db.prepare('INSERT INTO users(username,password_hash,role) VALUES(?,?,?)').run(u, bcrypt.hashSync(p, 12), 'admin'); res.status(201).json({ ok: true }); }
   catch { res.status(409).json({ error: 'Bu login band' }); }
 });
@@ -246,6 +265,7 @@ app.get('*', (req, res) => {
 });
 
 app.use((err, q, res, n) => {
+  if (res.headersSent || err.name === 'AbortError') return res.destroy();
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Fayl juda katta' });
   console.error(err.message);
   res.status(err.status || (err instanceof multer.MulterError || /ruxsat/.test(err.message) ? 400 : 500)).json({ error: err.message });

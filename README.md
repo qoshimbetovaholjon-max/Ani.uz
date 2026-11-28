@@ -39,6 +39,9 @@ data/uploads/    — video va muqova fayllari
 ## Video va rasm havolalari
 Admin panelda rasm va video uchun **havola** qoʻyish mumkin, shunda server oʻchsa ham videolar bulutda qoladi. `.mp4/.webm` havolasi toʻgʻridan-toʻgʻri pleyerda oʻynaydi va oʻzbekcha subtitr ham chiqadi. Google Drive (“havolasi bor har kim koʻra oladi”) va YouTube havolalari tashqi pleyerda ochiladi, ularda subtitr chiqmaydi. Subtitrli tomosha uchun videoni toʻgʻridan-toʻgʻri havola beradigan xotiraga (Cloudflare R2, Bunny, oʻz VPS) qoʻying.
 
+## Video manzili yashirin
+Havola bilan qoʻyilgan `.mp4/.webm` videolar sayt orqali `/api/episodes/:id/stream` yoʻli bilan uzatiladi, shuning uchun foydalanuvchi asl manzilni koʻrmaydi. Server videoni oʻzi olib berishi sababli trafik server orqali oʻtadi. Drive/YouTube (tashqi pleyer) manzilini yashirib boʻlmaydi.
+
 ## Avto tarjima
 Server `.srt`/`.vtt` faylni oʻqiydi va Claude API orqali oʻzbekchaga tarjima qiladi (40 qatordan boʻlib). `ANTHROPIC_API_KEY` kerak. Natija bazaga saqlashdan oldin admin panelda tahrirlanadi.
 
