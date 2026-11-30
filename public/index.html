@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ani-ru.uz — Anime tomosha</title>
+<style>
+:root{--bg:#121315;--sf:#1b1c20;--sf2:#24262b;--tx:#f2f3f5;--mu:#9a9ca5;--ac:#ff5a3c;--ac2:#ff8a3d;--bd:#2c2e34;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+header{position:sticky;top:0;z-index:30;background:rgba(18,19,21,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:10px 16px}
+.hw{display:flex;align-items:center;gap:12px;max-width:1200px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.logo i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12px;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.tn{display:flex;gap:4px;margin-left:20px}
+.nb{background:none;border:0;padding:8px 14px;border-radius:99px;cursor:pointer;color:var(--mu);font-weight:600}
+.nb:hover{color:var(--tx)}.nb.on{background:var(--sf2);color:var(--tx)}
+.ic{margin-left:auto;background:var(--sf);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:300px;height:42vw;max-height:460px;background:var(--sf)}
+.slide{position:absolute;inset:0;background:linear-gradient(135deg,#3b1d2e,#1b1c20) center/cover;opacity:0;transition:opacity .7s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,19,21,.92) 10%,rgba(18,19,21,.15) 75%),linear-gradient(0deg,rgba(18,19,21,.7),transparent 50%)}
+.sc{position:absolute;left:clamp(18px,4vw,44px);bottom:clamp(40px,6vw,56px);max-width:min(560px,86%);z-index:2}
+.sc h1{margin:10px 0 6px;font-size:clamp(24px,4.6vw,44px);line-height:1.1}
+.sc p{margin:0 0 16px;color:#d3d4d9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pill{display:inline-block;background:rgba(255,90,60,.18);color:var(--ac2);font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px}
+.dots{position:absolute;right:22px;bottom:18px;display:flex;gap:6px;z-index:3}.dots i{width:8px;height:8px;border-radius:9px;background:#fff5;cursor:pointer;transition:.3s}.dots i.on{width:24px;background:var(--ac)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:28px 0 12px}.sh h2{margin:0;font-size:21px}
+.lnk{background:none;border:0;color:var(--ac2);cursor:pointer;font-weight:600}
+.row-h{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.row-h .card{flex:0 0 150px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--ac)}
+.cv{aspect-ratio:2/3;background:linear-gradient(160deg,#3b1d2e,#23252b) center/cover;position:relative}
+.cv::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
+.tag{position:absolute;left:8px;bottom:8px;z-index:1;background:var(--ac);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}.tag.t2{left:auto;right:8px;background:#0008}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:16px;cursor:pointer}.fav.on{color:#ff4d6d}
+.cb{padding:10px 12px}.cb b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb span{color:var(--mu);font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0 16px;padding-bottom:4px}
+.chip{flex:none;background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:6px 16px;cursor:pointer;color:var(--mu)}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#watch{max-width:980px;margin:0 auto}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.in{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;width:100%}
+.btn{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;padding:10px 18px;border-radius:12px;cursor:pointer;font-weight:600}
+.btn.g{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}.btn:disabled{opacity:.5}
+.hide{display:none!important}.msg{font-size:13px;color:var(--mu);margin-top:8px}
+video{width:100%;height:auto;max-width:100%;border-radius:12px;background:#000;aspect-ratio:16/9}
+iframe{width:100%;border:0;border-radius:12px;aspect-ratio:16/9;background:#000}
+.ph{aspect-ratio:16/9;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px;background:linear-gradient(135deg,#3b1d2e,#23252b)}
+.eps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.eps .btn{padding:6px 12px;font-size:13px}
+.tbl{max-height:280px;overflow:auto;border:1px solid var(--bd);border-radius:12px;margin-top:10px}
+.cue{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-bottom:1px solid var(--bd);font-size:13px}
+.cue textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.ft{display:grid;grid-template-columns:2fr 1fr;gap:20px;text-align:left;max-width:1200px;margin:0 auto 20px}.ft b{display:block;color:var(--tx);margin-bottom:6px}.ft button{display:block;background:none;border:0;color:var(--mu);padding:3px 0;cursor:pointer;font-size:13px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:24px 16px 40px;border-top:1px solid var(--bd);margin-top:30px}
+.bnv{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(27,28,32,.96);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+.bn{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 14px;cursor:pointer}.bn b{font-size:19px;font-weight:400}.bn.on{color:var(--ac2)}
+@media(max-width:720px){.tn{display:none}.bnv{display:flex}main{padding-bottom:30px}footer{padding-bottom:100px}.hero{min-height:260px;height:64vw}}
+#pl:fullscreen,#pl.fsx{background:#000;display:flex;align-items:center;justify-content:center}
+#pl:-webkit-full-screen{background:#000;display:flex;align-items:center;justify-content:center}
+#pl.fsx{position:fixed;inset:0;z-index:100}
+#pl:fullscreen video,#pl:fullscreen iframe,#pl.fsx video,#pl.fsx iframe{width:100%;height:100%;max-height:100%;aspect-ratio:auto;border-radius:0}
+#pl:-webkit-full-screen video,#pl:-webkit-full-screen iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+#pl:fullscreen .msg,#pl.fsx .msg{display:none}
+.fsx-x{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:101}
+body.nos{overflow:hidden}
+.adw{position:relative;border-radius:12px;overflow:hidden;background:#000}.adw video{border-radius:12px}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.34;will-change:transform}
+#bg i:nth-child(1){width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:#ff5a3c;animation:b1 22s ease-in-out infinite alternate}
+#bg i:nth-child(2){width:40vmax;height:40vmax;right:-16vmax;top:18vh;background:#7c3aed;animation:b2 28s ease-in-out infinite alternate}
+#bg i:nth-child(3){width:36vmax;height:36vmax;left:18vw;bottom:-18vmax;background:#ff8a3d;opacity:.22;animation:b3 25s ease-in-out infinite alternate}
+#bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:30px 30px}
+#bg b{position:absolute;bottom:-12px;border-radius:50%;background:#fff;opacity:0;animation:up linear infinite}
+@keyframes b1{to{transform:translate(22vmax,12vmax) scale(1.25)}}
+@keyframes b2{to{transform:translate(-18vmax,-10vmax) scale(1.15)}}
+@keyframes b3{to{transform:translate(14vmax,-12vmax) scale(1.3)}}
+@keyframes up{0%{transform:translateY(0);opacity:0}10%{opacity:.55}90%{opacity:.35}100%{transform:translateY(-112vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){#bg i{animation:none}#bg b{display:none}}
+.logo em{font-style:normal;color:var(--ac2)}
+</style>
+</head><body>
+<div id="bg"><i></i><i></i><i></i></div>
+<header><div class="hw"><span class="logo"><i>▶</i><span>Ani-ru<em>.uz</em></span></span>
+<nav class="tn"><button class="nb on" data-v="home">Bosh sahifa</button><button class="nb" data-v="catalog">Kategoriyalar</button><button class="nb" data-v="about">Biz haqimizda</button><button class="nb" data-v="favs">Sevimlilar</button><button class="nb" data-v="admin">Admin</button></nav>
+<button class="ic" id="sb" aria-label="Qidirish">🔍</button><button class="btn g hide" id="out">Chiqish</button></div></header>
+<main>
+<section id="home">
+<div class="hero" id="hero"></div>
+<div class="sh"><h2>Yangi qoʻshilganlar</h2></div><div class="row-h" id="newr"></div>
+<div class="sh"><h2>Barcha animelar</h2><button class="lnk" data-v="catalog">Katalogga oʻtish →</button></div><div class="grid" id="hgrid"></div></section>
+
+<section id="catalog" class="hide">
+<div class="sh" style="margin-top:8px"><h2>Kategoriyalar</h2></div>
+<input class="in" id="q" placeholder="Anime qidirish…"><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
+
+<section id="favs" class="hide"><div class="sh" style="margin-top:8px"><h2>Sevimlilar</h2></div><div class="grid" id="fgrid"></div></section>
+
+<section id="watch" class="hide">
+<button class="btn g" id="back">← Orqaga</button>
+<div class="panel" style="margin-top:12px"><div id="pl"></div><div style="margin-top:10px"><button class="btn g hide" id="fsb">⛶ Katta ekran</button></div><div class="eps" id="eb2"></div><h2 id="wt" style="margin:12px 0 4px"></h2><div class="msg" id="wm"></div><p id="wd"></p><button class="btn g" id="wf">♡ Sevimliga qoʻshish</button></div></section>
+
+<section id="about" class="hide"><div class="sh" style="margin-top:8px"><h2>Biz haqimizda</h2></div>
+<div class="panel"><p style="margin:0 0 10px">Ani-ru.uz — oʻzbek tilidagi anime uchun qulay va tezkor tomosha muhiti.</p><p style="margin:0;color:var(--mu)">Eng sara animelar, qismlar boʻyicha tomosha, oʻzbekcha subtitr va sevimlilar roʻyxati bir joyda.</p></div></section>
+
+<section id="admin" class="hide">
+<div class="panel" id="login"><h2>Kirish (ega / admin)</h2>
+<div class="row"><div><label>Login</label><input class="in" id="lu" autocomplete="username"></div><div><label>Parol</label><input class="in" id="lp" type="password" autocomplete="current-password"></div></div>
+<button class="btn" id="go">Kirish</button><div class="msg" id="lm"></div></div>
+
+<div id="tools" class="hide">
+<div class="panel"><h2>⬆ Anime yuklash</h2>
+<div class="row"><div><label>Nomi</label><input class="in" id="t"></div><div><label>Janr</label><input class="in" id="ge" placeholder="Jangari"></div><div><label>Yil</label><input class="in" id="y" type="number" value="2026"></div></div>
+<div class="row"><div><label>Tavsif</label><textarea class="in" id="d" rows="2"></textarea></div></div>
+<div class="row"><div><label>Muqova havolasi (rasm linki)</label><input class="in" id="cu" placeholder="https://..."></div><div><label>1-qism video havolasi</label><input class="in" id="vu" placeholder="YouTube, Vimeo, Drive yoki .mp4 linki"></div></div>
+<div class="row"><div><label>yoki muqova fayli</label><input class="in" id="cf" type="file" accept="image/*"></div><div><label>yoki video fayli</label><input class="in" id="vf" type="file" accept="video/*"></div></div>
+<button class="btn" id="up">Saqlash</button> <button class="btn g hide" id="more">➕ Qolgan qismlarni qoʻshish</button><div class="msg" id="um">YouTube, Vimeo va boshqa havolalar toʻgʻridan-toʻgʻri ishlaydi. Drive uchun faylni “Havolasi bor har kim koʻra oladi” qilib oching.</div></div>
+
+<div class="panel" id="epP"><h2>➕ Qism qoʻshish</h2>
+<div class="row"><div><label>Anime</label><select class="in" id="ea"></select></div><div><label>Qism raqami (boʻsh = keyingisi)</label><input class="in" id="en" type="number"></div><div><label>Nomi (ixtiyoriy)</label><input class="in" id="et"></div></div>
+<div class="row"><div><label>Video havolasi</label><input class="in" id="ev" placeholder="YouTube, Vimeo, Drive yoki .mp4 linki"></div><div><label>yoki video fayli</label><input class="in" id="ef" type="file" accept="video/*"></div></div>
+<button class="btn" id="eb">Qism qoʻshish</button><div class="msg" id="em"></div><div id="el"></div></div>
+
+<div class="panel"><h2>💬 Avto oʻzbekcha subtitr</h2>
+<div class="row"><div><label>Subtitr fayli (.srt / .vtt)</label><input class="in" id="sf" type="file" accept=".srt,.vtt,.txt"></div><div><label>Qaysi animega</label><select class="in" id="sa"></select></div><div><label>Qaysi qismga</label><select class="in" id="se"></select></div></div>
+<button class="btn" id="tr">Avto tarjima qilish</button> <button class="btn g" id="at">Saqlash</button>
+<div class="msg" id="sm"></div><div class="tbl hide" id="tb"></div></div>
+
+<div class="panel"><h2>🗂 Animelar</h2><div id="al"></div></div>
+
+<div class="panel"><h2>📢 Reklama videosi</h2>
+<div class="row"><div><label>Reklama havolasi (.mp4)</label><input class="in" id="adu" placeholder="https://...mp4"></div><div><label>yoki reklama fayli</label><input class="in" id="adf" type="file" accept="video/*"></div></div>
+<button class="btn" id="ads">Saqlash</button> <button class="btn g hide" id="adx">Oʻchirish</button><div class="msg" id="adm"></div>
+<div class="msg">Reklama har bir qism boshlanishidan oldin chiqadi. 5 soniyadan keyin “oʻtkazib yuborish” tugmasi paydo boʻladi.</div></div>
+
+<div class="panel hide" id="ownerBox"><h2>👑 Adminlar (faqat ega)</h2>
+<div class="row"><div><label>Login</label><input class="in" id="nu"></div><div><label>Parol (8+ belgi)</label><input class="in" id="np" type="password"></div></div>
+<button class="btn" id="na">Admin qoʻshish</button><div class="msg" id="nm"></div><div id="ul"></div></div>
+</div></section>
+</main>
+<footer><div class="ft"><div><b>Ani-ru.uz</b>Oʻzbek tilidagi anime uchun qulay, tezkor tomosha muhiti.</div><div><b>Navigatsiya</b><button data-v="home">Bosh sahifa</button><button data-v="catalog">Kategoriyalar</button><button data-v="favs">Sevimlilar</button><button data-v="about">Biz haqimizda</button></div></div>© 2026 Ani-ru.uz. Barcha huquqlar himoyalangan.</footer>
+<button class="btn fsx-x hide" id="fsx">✕ Yopish</button>
+<nav class="bnv"><button class="bn on" data-v="home"><b>🏠</b>Bosh sahifa</button><button class="bn" id="bs"><b>🔍</b>Qidiruv</button><button class="bn" data-v="favs"><b>♥</b>Sevimlilar</button><button class="bn" data-v="admin"><b>👤</b>Admin</button></nav>
+
+<script>
+var T=null,ME=null,cues=[],L=[],G=function(i){return document.getElementById(i)};
+try{T=localStorage.getItem("tk")}catch(e){}
+(function(){var b=G("bg");for(var i=0;i<16;i++){var s=document.createElement("b"),z=2+Math.random()*3;s.style.cssText="left:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;animation-duration:"+(14+Math.random()*16)+"s;animation-delay:-"+(Math.random()*20)+"s";b.appendChild(s)}})();
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+async function api(u,o){o=o||{};o.headers=Object.assign({},o.headers);if(T)o.headers.Authorization="Bearer "+T;
+ if(o.json){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(o.json)}
+ var r=await fetch(u,o),d=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(d.error||"Xatolik");return d}
+function show(v){["home","catalog","favs","about","admin","watch"].forEach(function(x){G(x).classList.toggle("hide",x!=v)});document.querySelectorAll("[data-v]").forEach(function(b){b.classList.toggle("on",b.dataset.v==v)})}
+document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){history.replaceState(null,"",location.pathname);clr();show(b.dataset.v);window.scrollTo(0,0)}});
+function srch(){history.replaceState(null,"",location.pathname);clr();show("catalog");G("q").focus()}
+G("sb").onclick=srch;G("bs").onclick=srch;
+
+var FAV=[],CG="",curW=0,hi=0,ht;
+try{FAV=JSON.parse(localStorage.getItem("fav")||"[]")}catch(e){}
+function card(a){return'<div class="card" data-i="'+a.id+'"><div class="cv"'+(a.cover?' style="background-image:url(\''+esc(a.cover)+'\')"':"")+'><span class="tag">'+a.ep_count+' qism</span>'+(a.has_sub?'<span class="tag t2">UZ sub</span>':"")+'<button class="fav'+(FAV.indexOf(a.id)>=0?" on":"")+'" data-f="'+a.id+'" aria-label="Sevimli">♥</button></div><div class="cb"><b>'+esc(a.title)+"</b><span>"+esc(a.genre)+(a.year?" · "+esc(a.year):"")+"</span></div></div>"}
+function bind(r){r.querySelectorAll(".card").forEach(function(c){c.onclick=function(){go(+c.dataset.i)}});r.querySelectorAll(".fav").forEach(function(b){b.onclick=function(e){e.stopPropagation();tog(+b.dataset.f)}})}
+function go(i){if(location.hash=="#watch-"+i)openWatch(i);else location.hash="watch-"+i}
+function tog(id){var i=FAV.indexOf(id);if(i>=0)FAV.splice(i,1);else FAV.push(id);try{localStorage.setItem("fav",JSON.stringify(FAV))}catch(e){}renderAll();syncHeart()}
+function syncHeart(){if(curW)G("wf").textContent=FAV.indexOf(curW)>=0?"♥ Sevimlilarda":"♡ Sevimliga qoʻshish"}
+G("wf").onclick=function(){if(curW)tog(curW)};
+function hero(){var S=L.slice(0,3);clearInterval(ht);hi=0;
+ if(!S.length){G("hero").innerHTML='<div class="slide on"><div class="sc"><span class="pill">Anime</span><h1>Tasavvuringiz chegarasidan hatlab oʻting!</h1><p>Eng sara animelar oʻzbek tilida.</p></div></div>';return}
+ G("hero").innerHTML=S.map(function(a,i){return'<div class="slide'+(i==0?" on":"")+'"'+(a.cover?' style="background-image:url(\''+esc(a.cover)+'\')"':"")+'><div class="sc"><span class="pill">'+esc(a.genre||"Anime")+"</span><h1>"+esc(a.title)+"</h1><p>"+esc(a.description||"")+'</p><button class="btn" data-w="'+a.id+'">Anime koʻrish →</button></div></div>'}).join("")+'<div class="dots">'+S.map(function(a,i){return'<i data-d="'+i+'"'+(i==0?' class="on"':"")+"></i>"}).join("")+"</div>";
+ function set(i){hi=i;G("hero").querySelectorAll(".slide").forEach(function(s,k){s.classList.toggle("on",k==i)});G("hero").querySelectorAll(".dots i").forEach(function(d,k){d.classList.toggle("on",k==i)})}
+ G("hero").querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){go(+b.dataset.w)}});
+ G("hero").querySelectorAll("[data-d]").forEach(function(d){d.onclick=function(){set(+d.dataset.d);clearInterval(ht)}});
+ if(S.length>1)ht=setInterval(function(){set((hi+1)%S.length)},5000)}
+function renderAll(){var q=G("q").value.toLowerCase(),none='<p class="msg">Hozircha anime yoʻq.</p>';
+ G("newr").innerHTML=L.slice(0,10).map(card).join("")||none;
+ G("hgrid").innerHTML=L.slice(0,12).map(card).join("")||none;
+ var gs=[];L.forEach(function(a){if(a.genre&&gs.indexOf(a.genre)<0)gs.push(a.genre)});
+ G("chips").innerHTML=['<button class="chip'+(CG?"":" on")+'" data-g="">Barchasi</button>'].concat(gs.map(function(x){return'<button class="chip'+(CG==x?" on":"")+'" data-g="'+esc(x)+'">'+esc(x)+"</button>"})).join("");
+ G("chips").querySelectorAll(".chip").forEach(function(c){c.onclick=function(){CG=c.dataset.g;renderAll()}});
+ G("grid").innerHTML=L.filter(function(a){return a.title.toLowerCase().indexOf(q)>=0&&(!CG||a.genre==CG)}).map(card).join("")||'<p class="msg">Hech narsa topilmadi.</p>';
+ G("fgrid").innerHTML=L.filter(function(a){return FAV.indexOf(a.id)>=0}).map(card).join("")||'<p class="msg">Sevimlilar boʻsh. Kartadagi ♥ belgisini bosing.</p>';
+ ["newr","hgrid","grid","fgrid"].forEach(function(i){bind(G(i))})}
+async function load(){
+ await loadAd();L=await api("/api/animes");hero();renderAll();
+ var opts=L.map(function(a){return'<option value="'+a.id+'">'+esc(a.title)+"</option>"}).join(""),s1=G("sa").value,s2=G("ea").value;G("sa").innerHTML=opts;G("ea").innerHTML=opts;if(s1)G("sa").value=s1;if(s2)G("ea").value=s2;refreshEps();
+ G("al").innerHTML=L.map(function(a){return'<div class="li"><span>'+esc(a.title)+(a.has_sub?" 💬":"")+'</span><button class="btn g" data-del="'+a.id+'">Oʻchirish</button></div>'}).join("");
+ document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=async function(){if(!confirm("Oʻchirilsinmi?"))return;try{await api("/api/animes/"+b.dataset.del,{method:"DELETE"});load()}catch(e){alert(e.message)}}})}
+async function openWatch(id){
+ var a=L.filter(function(x){return x.id==id})[0];
+ if(!a){try{a=await api("/api/animes/"+id)}catch(e){location.hash="";return}}
+ var eps=await epsOf(id);curW=id;syncHeart();
+ G("wt").textContent=a.title;G("wm").textContent=a.genre+(a.year?" · "+a.year:"");G("wd").textContent=a.description||"";
+ G("eb2").innerHTML=eps.map(function(e,i){return'<button class="btn g" data-e="'+i+'">'+esc(e.title||e.number+"-qism")+(e.has_sub?" 💬":"")+"</button>"}).join("");
+ function pe(i){var e=eps[i];if(AD&&e){playAd(function(){pe2(i)});return}pe2(i)}
+ function pe2(i){var e=eps[i];G("fsb").classList.toggle("hide",!e);
+  G("eb2").querySelectorAll("button").forEach(function(b,k){b.classList.toggle("g",k!=i)});
+  if(!e){G("pl").innerHTML='<div class="ph">Bu animega hali video qoʻshilmagan.</div>';return}
+  if(e.embed){G("pl").innerHTML='<iframe src="'+esc(emb(e.embed))+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="msg">Bu pleyerda oʻzbekcha subtitr chiqmaydi.</div>';return}
+  G("pl").innerHTML='<video controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false" src="/api/episodes/'+e.id+'/stream">'+(e.has_sub?'<track kind="subtitles" srclang="uz" label="Oʻzbekcha" default src="/api/episodes/'+e.id+'/sub.vtt">':"")+'</video><div class="msg" id="ve"></div>';
+  G("pl").firstChild.onerror=function(){G("ve").textContent="Video yuklanmadi. Birozdan keyin qayta urinib koʻring yoki boshqa qismni tanlang."}}
+ G("eb2").querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){pe(+b.dataset.e)}});
+ pe(0);show("watch");window.scrollTo(0,0)}
+var AD=null;
+async function loadAd(){try{var r=await api("/api/ad");AD=r.set?"/api/ad/stream":null}catch(e){AD=null}refreshAd()}
+function refreshAd(){if(!G("adm"))return;G("adm").textContent=AD?"Reklama qoʻyilgan ✔":"Reklama qoʻyilmagan";G("adx").classList.toggle("hide",!AD)}
+function playAd(next){var my=++adTok,sec=5,done=false,t;
+ G("pl").innerHTML='<div class="adw"><video id="adv" playsinline autoplay src="'+AD+'"></video></div><button class="btn g" id="advs" type="button" disabled>Reklama — 5</button><div class="msg">Reklama tugagach, asosiy video boshlanadi.</div>';
+ var v=G("adv"),s=G("advs");
+ function fin(){if(my!==adTok){clearInterval(t);return}if(done)return;done=true;clearInterval(t);next()}
+ t=setInterval(function(){if(my!==adTok){clearInterval(t);return}sec--;if(sec>0)s.textContent="Reklama — "+sec;else{s.disabled=false;s.textContent="Oʻtkazib yuborish →";clearInterval(t)}},1000);
+ s.onclick=fin;v.onended=fin;v.onerror=fin;
+ try{var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function route(){var m=/^#watch-(\d+)/.exec(location.hash);
+ if(m)openWatch(+m[1]);else if(!G("watch").classList.contains("hide")){clr();show("home")}}
+G("back").onclick=function(){if(location.hash)history.back();else show("home")};
+function isFs(){return document.fullscreenElement||document.webkitFullscreenElement}
+function fsOff(){var el=G("pl");el.classList.remove("fsx");document.body.classList.remove("nos");G("fsx").classList.add("hide");
+ if(isFs()){var x=document.exitFullscreen||document.webkitExitFullscreen;try{x.call(document)}catch(e){}}}
+function fsOn(){var el=G("pl"),rq=el.requestFullscreen||el.webkitRequestFullscreen,v=el.querySelector("video");
+ function pseudo(){el.classList.add("fsx");document.body.classList.add("nos");G("fsx").classList.remove("hide")}
+ if(rq){try{var p=rq.call(el);if(p&&p.catch)p.catch(pseudo);else setTimeout(function(){if(!isFs())pseudo()},300)}catch(e){pseudo()}try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}}
+ else if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();else pseudo()}
+function emb(u){return /youtube\.com\/embed/.test(u)?u.split("?")[0]+"?rel=0&modestbranding=1&iv_load_policy=3&fs=1":u}
+var adTok=0;
+function clr(){adTok++;G("pl").innerHTML="";fsOff()}
+G("fsb").onclick=function(){if(isFs()||G("pl").classList.contains("fsx"))fsOff();else fsOn()};
+G("fsx").onclick=fsOff;
+document.addEventListener("keydown",function(e){if(e.key=="Escape")fsOff()});
+document.addEventListener("fullscreenchange",function(){if(!isFs())try{screen.orientation.unlock()}catch(e){}});
+G("q").oninput=renderAll;
+
+function setUser(u){ME=u;G("login").classList.toggle("hide",!!u);G("tools").classList.toggle("hide",!u);G("out").classList.toggle("hide",!u);G("ownerBox").classList.toggle("hide",!u||u.role!="owner");if(u&&u.role=="owner")users()}
+async function users(){try{var us=await api("/api/users");G("ul").innerHTML=us.map(function(u){return'<div class="li"><span>'+esc(u.username)+" ("+u.role+")</span>"+(u.role=="admin"?'<button class="btn g" data-u="'+u.id+'">Oʻchirish</button>':"")+"</div>"}).join("");
+ document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=async function(){await api("/api/users/"+b.dataset.u,{method:"DELETE"});users()}})}catch(e){}}
+G("go").onclick=async function(){try{var r=await api("/api/login",{method:"POST",json:{username:G("lu").value,password:G("lp").value}});T=r.token;try{localStorage.setItem("tk",T)}catch(e){}G("lp").value="";setUser(r.user)}catch(e){G("lm").textContent=e.message}};
+G("out").onclick=function(){T=null;try{localStorage.removeItem("tk")}catch(e){}setUser(null)};
+G("na").onclick=async function(){try{await api("/api/users",{method:"POST",json:{username:G("nu").value,password:G("np").value}});G("nm").textContent="Admin qoʻshildi.";G("nu").value=G("np").value="";users()}catch(e){G("nm").textContent=e.message}};
+G("up").onclick=async function(){var f=new FormData();f.append("title",G("t").value);f.append("genre",G("ge").value);f.append("year",G("y").value);f.append("description",G("d").value);f.append("cover_url",G("cu").value);f.append("video_url",G("vu").value);
+ if(G("cf").files[0])f.append("cover",G("cf").files[0]);if(G("vf").files[0])f.append("video",G("vf").files[0]);
+ G("up").disabled=true;G("um").textContent="Yuklanmoqda… (katta video uchun biroz kuting)";
+ try{var r=await api("/api/animes",{method:"POST",body:f});G("um").textContent="Anime saqlandi ✔"+(r.episode?" 1-qism qoʻshildi.":" Video qoʻshilmadi, qismni pastdan qoʻshing.");G("t").value=G("cu").value=G("vu").value="";G("more").classList.remove("hide");await load();G("ea").value=r.id;refreshEps();G("more").onclick=function(){G("ea").value=r.id;refreshEps();G("epP").scrollIntoView({behavior:"smooth"})}}catch(e){G("um").textContent=e.message}G("up").disabled=false};
+G("ads").onclick=async function(){var f=new FormData();f.append("video_url",G("adu").value);if(G("adf").files[0])f.append("video",G("adf").files[0]);G("ads").disabled=true;G("adm").textContent="Saqlanmoqda…";try{await api("/api/ad",{method:"PUT",body:f});G("adu").value="";G("adf").value="";await loadAd();G("adm").textContent="Reklama saqlandi ✔"}catch(e){G("adm").textContent=e.message}G("ads").disabled=false};
+G("adx").onclick=async function(){if(!confirm("Reklama oʻchirilsinmi?"))return;try{await api("/api/ad",{method:"DELETE"});await loadAd();G("adm").textContent="Reklama oʻchirildi"}catch(e){G("adm").textContent=e.message}};
+G("tr").onclick=async function(){var fl=G("sf").files[0];if(!fl){G("sm").textContent="Avval fayl tanlang.";return}
+ var f=new FormData();f.append("file",fl);G("tr").disabled=true;G("sm").textContent="Tarjima qilinmoqda…";
+ try{var r=await api("/api/subtitles/translate",{method:"POST",body:f});cues=r.cues;draw();G("sm").textContent=cues.length+" qator tarjima qilindi. Tahrirlab, “Saqlash” bosing."}catch(e){G("sm").textContent=e.message}G("tr").disabled=false};
+function draw(){var h=G("tb");h.classList.remove("hide");h.innerHTML=cues.map(function(c,i){return'<div class="cue"><div>'+esc(c.s)+'</div><textarea data-i="'+i+'" rows="2">'+esc(c.u)+"</textarea></div>"}).join("");
+ h.querySelectorAll("textarea").forEach(function(t){t.oninput=function(){cues[+t.dataset.i].u=t.value}})}
+G("at").onclick=async function(){if(!cues.length){G("sm").textContent="Avval tarjima qiling.";return}
+ if(!G("se").value){G("sm").textContent="Avval qism tanlang.";return}
+ try{await api("/api/episodes/"+G("se").value+"/subtitle",{method:"PUT",json:{cues:cues}});G("sm").textContent="Subtitr bazaga saqlandi ✔";load()}catch(e){G("sm").textContent=e.message}};
+async function epsOf(id){try{return await api("/api/animes/"+id+"/episodes")}catch(e){return[]}}
+async function refreshEps(){var a=G("ea").value;
+ if(a){var es=await epsOf(a);G("el").innerHTML=es.map(function(e){return'<div class="li"><span>'+e.number+"-qism "+esc(e.title)+(e.has_sub?" 💬":"")+'</span><button class="btn g" data-xe="'+e.id+'">Oʻchirish</button></div>'}).join("");
+  G("el").querySelectorAll("[data-xe]").forEach(function(b){b.onclick=async function(){if(!confirm("Qism oʻchirilsinmi?"))return;try{await api("/api/episodes/"+b.dataset.xe,{method:"DELETE"});refreshEps();load()}catch(e){alert(e.message)}}})}
+ else G("el").innerHTML="";
+ subEps()}
+async function subEps(){var s=G("sa").value;if(!s){G("se").innerHTML="";return}var es=await epsOf(s),old=G("se").value;G("se").innerHTML=es.map(function(e){return'<option value="'+e.id+'">'+e.number+"-qism"+(e.has_sub?" 💬":"")+"</option>"}).join("");if(old)G("se").value=old}
+G("ea").onchange=refreshEps;G("sa").onchange=subEps;
+G("eb").onclick=async function(){if(!G("ea").value){G("em").textContent="Avval anime tanlang.";return}
+ var f=new FormData();f.append("number",G("en").value);f.append("ep_title",G("et").value);f.append("video_url",G("ev").value);if(G("ef").files[0])f.append("video",G("ef").files[0]);
+ G("eb").disabled=true;G("em").textContent="Saqlanmoqda…";
+ try{await api("/api/animes/"+G("ea").value+"/episodes",{method:"POST",body:f});G("em").textContent="Qism qoʻshildi ✔ Yana qoʻshishingiz mumkin.";G("en").value=G("et").value=G("ev").value="";await load()}catch(e){G("em").textContent=e.message}G("eb").disabled=false};
+window.onhashchange=route;(async function(){try{await load()}catch(e){G("grid").innerHTML='<p class="msg">Maʼlumot yuklanmadi, sahifani yangilang.</p>'}route();if(T){try{setUser(await api("/api/me"))}catch(e){T=null}}})();
+</script></body></html>
